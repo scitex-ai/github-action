@@ -5,8 +5,12 @@ import * as core from '@actions/core'
 
 // Note: why this  re-run of the last failed CLA workflow status check is explained this issue https://github.com/cla-assistant/github-action/issues/39
 export async function reRunLastWorkFlowIfRequired() {
-  if (context.eventName === 'pull_request') {
-    core.debug(`rerun not required for event - pull_request`)
+  // Only a signing comment (issue_comment) leaves an earlier failed check run
+  // to refresh. On pull_request / pull_request_target the current run IS the
+  // check, and a run started by an organization ruleset (required workflow)
+  // has no workflow file in this repository to look up.
+  if (context.eventName !== 'issue_comment') {
+    core.debug(`rerun not required for event - ${context.eventName}`)
     return
   }
 
