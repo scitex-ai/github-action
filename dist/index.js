@@ -427,8 +427,12 @@ const core = __importStar(__nccwpck_require__(2186));
 // Note: why this  re-run of the last failed CLA workflow status check is explained this issue https://github.com/cla-assistant/github-action/issues/39
 function reRunLastWorkFlowIfRequired() {
     return __awaiter(this, void 0, void 0, function* () {
-        if (github_1.context.eventName === 'pull_request') {
-            core.debug(`rerun not required for event - pull_request`);
+        // Only a signing comment (issue_comment) leaves an earlier failed check run
+        // to refresh. On pull_request / pull_request_target the current run IS the
+        // check, and a run started by an organization ruleset (required workflow)
+        // has no workflow file in this repository to look up.
+        if (github_1.context.eventName !== 'issue_comment') {
+            core.debug(`rerun not required for event - ${github_1.context.eventName}`);
             return;
         }
         const branch = yield getBranchOfPullRequest();
